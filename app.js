@@ -15,7 +15,6 @@
     quizScores: {},
     quizAttemptsByStage: {},
     quizSessions: {},
-    forumPosts: [],
     remoteDataLoaded: false,
     isDemoUser: false,
     demoDiagnosticResults: [],
@@ -849,21 +848,6 @@
     return response.data || [];
   }
 
-  async function loadForumPosts() {
-    var response = await supabaseClient
-      .from("forum_posts")
-      .select("id, display_name, content, created_at")
-      .order("created_at", { ascending: false })
-      .limit(80);
-
-    if (response.error) {
-      throw response.error;
-    }
-
-    appState.forumPosts = response.data || [];
-    return appState.forumPosts;
-  }
-
   function setAccessMode(mode) {
     var isRegister = mode === "register";
 
@@ -898,19 +882,6 @@
     widget.hidden = false;
   }
 
-  function updateForumIdentity() {
-    var identity = byId("forumIdentity");
-    var username = getCurrentUsername();
-
-    if (!identity) {
-      return;
-    }
-
-    identity.textContent = "Publicando como: "
-      + (isDemoMode() ? "[Demo] " : "")
-      + (username || "Usuario");
-  }
-
   function resetAuthState() {
     if (window.PLANNECertificates) { window.PLANNECertificates.reset(); }
     appState.user = null;
@@ -922,7 +893,7 @@
     appState.quizScores = {};
     appState.quizAttemptsByStage = {};
     appState.quizSessions = {};
-    appState.forumPosts = [];
+    if (window.PLANNEForum) { window.PLANNEForum.reset(); }
     appState.remoteDataLoaded = false;
     appState.isDemoUser = false;
     appState.demoDiagnosticResults = [];
@@ -965,8 +936,7 @@
     document.body.classList.remove("access-required");
     updateSessionWidget();
     updateDemoModeNotice();
-    updateForumIdentity();
-    renderForumComments();
+    window.PLANNEForum.setSession({user: appState.user, username: getCurrentUsername(), demo: isDemoMode()});
     refreshUserScopedContent();
     handleGuideAfterSessionState(true);
   }
@@ -1000,7 +970,6 @@
       appState.diagnosisResult = getLatestDemoDiagnosticResult();
       appState.quizScores = {};
       appState.quizAttemptsByStage = {};
-      await loadForumPosts();
       appState.remoteDataLoaded = true;
       setSyncNotice("");
       return;
@@ -1027,7 +996,6 @@
     await loadDiagnosticAttempts();
     await loadQuizAttempts();
     storage.saveLearningProgress(remoteProgressToLearningProgress(appState.remoteProgress));
-    await loadForumPosts();
     appState.remoteDataLoaded = true;
     setSyncNotice("");
   }
@@ -3585,99 +3553,8 @@
     });
   }
 
-  function renderForumComments() {
-    var container = byId("commentList");
-    var comments = appState.remoteDataLoaded
-      ? appState.forumPosts
-      : storage.getForumComments();
-    empty(container);
-
-    if (!comments.length) {
-      container.appendChild(createElement("p", "empty-state", "Aún no hay publicaciones en el foro."));
-      return;
-    }
-
-    comments.forEach(function (comment) {
-      var card = createElement("article", "comment-card");
-      var header = document.createElement("header");
-      var author = createElement("strong", "", comment.display_name || comment.username || comment.name);
-      var time = document.createElement("time");
-      var body = createElement("p", "", comment.content || comment.comment);
-
-      time.dateTime = comment.created_at || comment.createdAt;
-      time.textContent = formatDate(comment.created_at || comment.createdAt);
-
-      header.appendChild(author);
-      header.appendChild(time);
-      card.appendChild(header);
-      card.appendChild(body);
-      container.appendChild(card);
-    });
-  }
-
-  async function handleForumSubmit(event) {
-    event.preventDefault();
-
-    var form = event.currentTarget;
-    var name = getCurrentUsername() || "Usuario";
-    var displayName = isDemoMode() ? "[Demo] " + name : name;
-    var comment = form.elements.comment.value.trim();
-
-    if (!comment) {
-      return;
-    }
-
-    if (isDemoMode() && !window.confirm("Este aporte se publicará como demostración.")) {
-      return;
-    }
-
-    try {
-      var forumResponse = await supabaseClient.from("forum_posts").insert({
-        user_id: appState.user.id,
-        display_name: displayName,
-        content: comment
-      });
-
-      if (forumResponse.error) {
-        throw forumResponse.error;
-      }
-
-      await loadForumPosts();
-      setSyncNotice("");
-    } catch (error) {
-      setSyncNotice("No se pudo publicar en el foro de Supabase. Intenta de nuevo cuando la conexión esté disponible.");
-      return;
-    }
-
-    form.reset();
-    updateForumIdentity();
-    renderForumComments();
-  }
-
   function renderForum() {
-    var forumDescription = byId("forumDescription");
-    var commentField = byId("forumComment");
-    var submitButton = byId("forumSubmitButton") || byId("forumForm").querySelector("button[type='submit']");
-
-    byId("forumTitle").textContent = data.forum.title;
-
-    if (forumDescription) {
-      forumDescription.textContent = data.forum.description;
-    }
-
-    byId("forumNotice").textContent = data.forum.notice;
-
-    if (commentField) {
-      commentField.placeholder = data.forum.commentPrompt;
-    }
-
-    if (submitButton) {
-      submitButton.textContent = data.forum.buttonLabel;
-    }
-
-    byId("forumForm").addEventListener("submit", handleForumSubmit);
-    updateForumIdentity();
-    renderForumComments();
+    window.PLANNEForum.init({client: supabaseClient, config: data.forum});
   }
 
   function setupDevelopmentResetButton() {

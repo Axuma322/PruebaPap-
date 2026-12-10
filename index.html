@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PLANNE - Plataforma Digital de Neuroliderazgo Educativo</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/vendor/quill-2.0.3.snow.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="data.js" defer></script>
   <script src="storage.js" defer></script>
   <script src="supabaseClient.js" defer></script>
   <script src="supabase/functions/_shared/certificate-pdf.js" defer></script>
   <script src="certificate.js" defer></script>
+  <script src="assets/vendor/quill-2.0.3.js" defer></script>
+  <script src="forum-content.js" defer></script>
+  <script src="forum.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body class="auth-pending">
@@ -158,18 +162,39 @@
 
       <div class="notice" id="forumNotice"></div>
 
+      <p class="notice" id="forumGate">Publique su primer aporte para acceder a la conversación de la comunidad.</p>
+      <p class="notice" id="forumDemoNotice" hidden>Demostración: sus publicaciones, respuestas y archivos son una simulación local. Se borran al salir o recargar.</p>
+      <div id="forumComposerHome">
       <form class="forum-form" id="forumForm">
         <p class="forum-identity" id="forumIdentity"></p>
-
-        <label>
-          Comentario
-          <textarea id="forumComment" name="comment" rows="4" maxlength="600" placeholder="Escriba aquí su reflexión o buena práctica institucional..." required></textarea>
-        </label>
-
+        <div class="forum-reply-target" id="forumReplyTarget" hidden>
+          <span id="forumReplyLabel"></span>
+          <button class="ghost-button" id="forumCancelReply" type="button">Volver a publicar un aporte</button>
+        </div>
+        <div class="forum-editor-shell">
+          <div id="forumEditor"></div>
+          <div class="forum-editor-footer">
+            <label class="forum-attach-label" for="forumFiles">Adjuntar fotos o archivos</label>
+            <input id="forumFiles" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain" aria-describedby="forumFileHelp">
+          </div>
+        </div>
+        <p class="forum-help" id="forumFileHelp">Hasta 5 archivos de 10 MB cada uno: JPG, PNG, WebP, PDF, DOCX, XLSX, PPTX o TXT.</p>
+        <p class="forum-help" id="forumCharacterCount">0 / 10 000 caracteres</p>
+        <ul class="forum-selected-files" id="forumSelectedFiles" aria-label="Archivos seleccionados"></ul>
+        <div class="notice" id="forumDraftNotice" hidden>La confirmación está pendiente. Reintentar recupera la misma publicación.
+          <button class="ghost-button" id="forumNewDraft" type="button">Crear otra solicitud con este texto</button>
+        </div>
         <button class="primary-button" id="forumSubmitButton" type="submit">Publicar aporte</button>
       </form>
-
-      <div class="comment-list" id="commentList" aria-live="polite"></div>
+      </div>
+      <div class="forum-feed-toolbar">
+        <p id="forumStatus" role="status" aria-live="polite"></p>
+        <button class="ghost-button" id="forumRefresh" type="button">Actualizar</button>
+      </div>
+      <div id="forumFeed" hidden>
+        <div class="comment-list" id="commentList"></div>
+        <button class="ghost-button" id="forumLoadMore" type="button" hidden>Ver más publicaciones</button>
+      </div>
     </section>
   </main>
 

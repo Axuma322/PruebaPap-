@@ -1,5 +1,7 @@
 # PLANNE · constancia PDF por correo y descarga
 
+La actualización del foro tiene su propia [guía y migración](FORUM.md). En el proyecto existente no requiere volver a ejecutar el SQL de certificados ni modificar Resend.
+
 La constancia reconoce la finalización de un recorrido educativo participativo. No es una acreditación oficial y no necesita aprobación institucional ni revisión humana. El responsable confirmó que la migración 001 y los secretos ya están configurados en el proyecto `cbzckqmihqvinrmpoheq`; **no volver a ejecutar la 001 en ese proyecto**. `send-certificate` se desplegó y figura `ACTIVE`, versión 1. Se comprobó preflight 204 para `https://planne.dev` y rechazo 401 del handler sin sesión. La publicación del frontend y la recepción real en Gmail se verifican por separado.
 
 ## Único SQL que se debe ejecutar

@@ -56,7 +56,7 @@ Ofrecer una herramienta digital que permita:
 | Recursos formativos | PDFs en las cuatro etapas y plantilla Word editable en B. |
 | Evaluaciones | Selección múltiple en A y C; autoevaluaciones Likert en B y D, con retroalimentación. |
 | Persistencia del progreso | Diagnósticos, intentos y avance en Supabase, con caché local por usuario. |
-| Foro COPEI | Aportes compartidos con autor y fecha, almacenados en Supabase. |
+| Foro COPEI | Acceso tras el primer aporte, respuestas encadenadas, editor con formato y adjuntos privados. Requiere la migración del foro. |
 | Modo demostración | Recorrido libre para el perfil `demo`, sin guardar diagnósticos ni evaluaciones como datos reales. |
 | Interfaz adaptable | Estilos para escritorio y pantallas pequeñas, formularios etiquetados y avisos de estado. |
 | Guía de uso | Recorrido guiado accesible desde la pantalla de acceso y la sesión del usuario. |
@@ -98,7 +98,9 @@ Los registros de la antigua evaluación B se conservan y mantienen su estado pre
 
 ### COPEI · Comunidad de Práctica y Evidencia Institucional
 
-Foro compartido para publicar reflexiones, aprendizajes y buenas prácticas. Los aportes se guardan en `forum_posts` y se presentan con autor y fecha; la consulta carga hasta las 80 publicaciones más recientes.
+Foro compartido para publicar reflexiones, aprendizajes y buenas prácticas. Antes del primer aporte propio, la conversación permanece bloqueada en la interfaz y en Supabase. Después se habilitan publicaciones, respuestas y respuestas a respuestas, con carga por páginas. Los aportes anteriores se conservan y desbloquean automáticamente a sus autores.
+
+El editor incluye negrita, cursiva, subrayado, listas y enlaces. Permite adjuntar cinco fotos o documentos de hasta 10 MB cada uno, con vista previa y descarga autenticada. Ver [instalación y pruebas del foro](supabase/FORUM.md).
 
 ### Modo demostración
 
@@ -107,7 +109,7 @@ Se activa al iniciar sesión con un perfil cuyo nombre de usuario sea `demo`. Re
 - Permite recorrer todas las etapas sin los bloqueos del flujo normal.
 - Conserva temporalmente los diagnósticos de demostración en `sessionStorage`.
 - Evita guardar resultados de diagnóstico y evaluación en las tablas de datos reales.
-- **El foro sí permite publicaciones compartidas**: solicita confirmación y etiqueta al autor con `[Demo]`.
+- El foro funciona como una simulación en memoria: permite publicar, responder y adjuntar archivos sin guardar datos reales. Se limpia al salir o recargar.
 
 El repositorio no incluye una contraseña de demostración.
 
@@ -155,7 +157,8 @@ PruebaPap-/
 | `progress` | Diagnóstico completado, etapa actual y etapas completadas |
 | `diagnostic_answers` | Respuestas, puntuación y tipo de intento del diagnóstico |
 | `quiz_attempts` | Respuestas, puntuación y aprobación por etapa |
-| `forum_posts` | Autor, contenido y fecha de los aportes |
+| `forum_posts` | Autor, contenido, formato, fecha y relación entre aportes y respuestas |
+| `forum_attachments` | Referencias de archivos privados adjuntados a aportes y respuestas |
 
 ## Instalación local
 
@@ -177,10 +180,10 @@ La copia actual apunta al proyecto Supabase configurado en `supabaseClient.js`: 
 2. Habilitar autenticación por email y contraseña. La interfaz convierte el usuario normalizado en un email técnico con el dominio `@usuarios.example.com`.
 3. Adaptar la confirmación de email a ese flujo: el registro actual necesita una sesión inmediata para crear perfil y progreso. El código indica desactivar la confirmación para usuarios técnicos o modificar el flujo para usar correos reales.
 4. Preparar las cinco tablas descritas en la arquitectura, con las columnas que consultan e insertan las funciones de `app.js`.
-5. Configurar las políticas de acceso para que cada usuario gestione sus datos y los usuarios autenticados puedan consultar el foro y publicar con su identidad.
+5. Configurar las políticas para que cada usuario gestione sus datos. Para el foro existente, aplicar la [migración del foro](supabase/FORUM.md): el primer aporte habilita la lectura de la comunidad y los adjuntos privados.
 6. Configurar las URLs de la aplicación correspondientes al entorno local y al despliegue.
 
-**Alcance de esta copia:** el repositorio contiene el cliente y las consultas, pero no incluye migraciones SQL ni definiciones de políticas RLS. Clonar los archivos no reproduce por sí solo el backend. Utilizar exclusivamente una clave pública en el navegador; las claves privadas de administración no pertenecen al frontend.
+**Alcance de esta copia:** contiene migraciones de certificados, orden de diagnósticos y actualización del foro. El esquema base original de PLANNE no está completamente versionado; clonar los archivos no reproduce por sí solo ese backend. Utilizar exclusivamente una clave pública en el navegador; las claves privadas de administración no pertenecen al frontend.
 
 ## Despliegue
 
@@ -223,7 +226,7 @@ Mejoras propuestas, aún no presentadas como funcionalidades implementadas:
 - Revisar duplicados del catálogo de materiales.
 - Incorporar capturas reales de la interfaz para ampliar la presentación del portafolio.
 - Versionar el esquema SQL y las políticas de acceso para facilitar instalaciones independientes.
-- Fortalecer la configuración del perfil demo y la separación de sus publicaciones en el foro.
+- Completar la prueba funcional real del foro siguiendo `supabase/FORUM.md`; su migración ya fue confirmada por el propietario.
 - Añadir pruebas de autenticación, puntuación y recuperación del progreso.
 - Evaluar accesibilidad y experiencia de uso con gestores educativos.
 - Documentar la validación del instrumento y los resultados de investigación cuando estén disponibles.
